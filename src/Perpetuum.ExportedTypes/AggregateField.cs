@@ -8,7 +8,7 @@ namespace Perpetuum.ExportedTypes
 	public enum AggregateField 
 	{
 		undefined = 0,
- 		accuracy = 1,
+		accuracy = 1,
 		accuracy_modifier = 2,
 		aggrorange = 7,
 		aggrorange_modifier = 8,

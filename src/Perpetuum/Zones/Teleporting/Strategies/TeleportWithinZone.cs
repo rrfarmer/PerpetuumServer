@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using Perpetuum.Players;
 using Perpetuum.Zones.Finders.PositionFinders;
+using Perpetuum.Log;
 
 namespace Perpetuum.Zones.Teleporting.Strategies
 {
@@ -48,17 +49,33 @@ namespace Perpetuum.Zones.Teleporting.Strategies
 
             var task = Task.Delay(TeleportDelay).ContinueWith(t =>
             {
-                player.RemoveFromZone();
-                player.CurrentSpeed = 0.0;
-                player.AddToZone(zone,validPosition,ZoneEnterType.LocalTeleport);
-                player.SendInitSelf();
+                try
+                {
+                    player.RemoveFromZone();
+                    player.CurrentSpeed = 0.0;
+                    player.AddToZone(zone, validPosition, ZoneEnterType.LocalTeleport);
+                    player.SendInitSelf();
 
-                if ( ApplyTeleportSickness )
-                    player.ApplyTeleportSicknessEffect();
+                    if (ApplyTeleportSickness)
+                    {
+                        player.ApplyTeleportSicknessEffect();
+                    }
+                    if (ApplyInvulnerable)
+                    {
+                        player.ApplyInvulnerableEffect();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.Exception(ex);
+                }
+                finally
+                {
+                    // mozoghat, fade out
+                    player.States.InMoveable = false;
+                    player.States.LocalTeleport = false;
+                }
 
-                // mozoghat, fade out
-                player.States.InMoveable = false;
-                player.States.LocalTeleport = false;
             });
 
             return task;

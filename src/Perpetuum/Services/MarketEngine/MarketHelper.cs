@@ -13,51 +13,51 @@ using Perpetuum.Zones.PBS.DockingBases;
 
 namespace Perpetuum.Services.MarketEngine
 {
-    public class MarketHelper
-    {
-        private readonly MarketHandler _marketHandler;
-        private readonly DockingBaseHelper _dockingBaseHelper;
-        private readonly IMarketOrderRepository _marketOrderRepository;
-        private readonly IEntityServices _entityServices;
+	public class MarketHelper
+	{
+		private readonly MarketHandler _marketHandler;
+		private readonly DockingBaseHelper _dockingBaseHelper;
+		private readonly IMarketOrderRepository _marketOrderRepository;
+		private readonly IEntityServices _entityServices;
 
-        public MarketHelper(MarketHandler marketHandler,DockingBaseHelper dockingBaseHelper,IMarketOrderRepository marketOrderRepository,IEntityServices entityServices)
-        {
-            _marketHandler = marketHandler;
-            _dockingBaseHelper = dockingBaseHelper;
-            _marketOrderRepository = marketOrderRepository;
-            _entityServices = entityServices;
-        }
+		public MarketHelper(MarketHandler marketHandler,DockingBaseHelper dockingBaseHelper,IMarketOrderRepository marketOrderRepository,IEntityServices entityServices)
+		{
+			_marketHandler = marketHandler;
+			_dockingBaseHelper = dockingBaseHelper;
+			_marketOrderRepository = marketOrderRepository;
+			_entityServices = entityServices;
+		}
 
-        public void Init()
-        {
-            GetDefaultMarketsToDictionary = LoadDefaultMarketsToDictionary();
-        }
+		public void Init()
+		{
+			GetDefaultMarketsToDictionary = LoadDefaultMarketsToDictionary();
+		}
 
-        //alpha and beta zones
-        public IDictionary<string, object> GetDefaultMarketsToDictionary = new Dictionary<string, object>();
+		//alpha and beta zones
+		public IDictionary<string, object> GetDefaultMarketsToDictionary = new Dictionary<string, object>();
 
-        private IDictionary<string, object> LoadDefaultMarketsToDictionary()
-        {
-            return _dockingBaseHelper.GetDefaultDockingBases().Select(b => b.GetMarket()).ToDictionary("m", m => m.ToDictionary());
-        }
+		private IDictionary<string, object> LoadDefaultMarketsToDictionary()
+		{
+			return _dockingBaseHelper.GetDefaultDockingBases().Select(b => b.GetMarket()).ToDictionary("m", m => m.ToDictionary());
+		}
 
-        public void CashInMarketFee(Character character, bool useCorporationWallet, double pricePerPiece)
+		public void CashInMarketFee(Character character, bool useCorporationWallet, double pricePerPiece)
 		{
 			var wallet = character.GetWalletWithAccessCheck(useCorporationWallet, TransactionType.marketFee);
 			wallet.Balance -= pricePerPiece;
 
-		    var b = TransactionLogEvent.Builder().SetCharacter(character).SetTransactionType(TransactionType.marketFee).SetCreditBalance(wallet.Balance).SetCreditChange(-pricePerPiece);
+			var b = TransactionLogEvent.Builder().SetCharacter(character).SetTransactionType(TransactionType.marketFee).SetCreditBalance(wallet.Balance).SetCreditChange(-pricePerPiece);
 
-            if (wallet is CorporationWallet corpWallet)
-            {
-                b.SetCorporation(corpWallet.Corporation);
-                corpWallet.Corporation.LogTransaction(b);
-            }
-            else
-            {
-                character.LogTransaction(b);
-            }
-        }
+			if (wallet is CorporationWallet corpWallet)
+			{
+				b.SetCorporation(corpWallet.Corporation);
+				corpWallet.Corporation.LogTransaction(b);
+			}
+			else
+			{
+				character.LogTransaction(b);
+			}
+		}
 
 		public void CashIn(Character buyer, bool useBuyerCorporationWallet, double price, int definition, int quantity, TransactionType transactionType)
 		{
@@ -65,25 +65,25 @@ namespace Perpetuum.Services.MarketEngine
 			var amount = price*quantity;
 			wallet.Balance -= amount;
 
-		    var b = TransactionLogEvent.Builder()
-                                       .SetCharacter(buyer)
-                                       .SetTransactionType(transactionType)
-                                       .SetCreditBalance(wallet.Balance)
-                                       .SetCreditChange(-amount)
-                                       .SetItem(definition, quantity);
+			var b = TransactionLogEvent.Builder()
+									   .SetCharacter(buyer)
+									   .SetTransactionType(transactionType)
+									   .SetCreditBalance(wallet.Balance)
+									   .SetCreditChange(-amount)
+									   .SetItem(definition, quantity);
 
-            if (wallet is CorporationWallet corpWallet)
-            {
-                b.SetCorporation(corpWallet.Corporation);
-                corpWallet.Corporation.LogTransaction(b);
-            }
-            else
-            {
-                buyer.LogTransaction(b);
-            }
-        }
+			if (wallet is CorporationWallet corpWallet)
+			{
+				b.SetCorporation(corpWallet.Corporation);
+				corpWallet.Corporation.LogTransaction(b);
+			}
+			else
+			{
+				buyer.LogTransaction(b);
+			}
+		}
 
-        private static readonly int[] _reactorPlasmaDefinitions = {3274, 3273, 3272, 3271};
+		private static readonly int[] _reactorPlasmaDefinitions = {3274, 3273, 3272, 3271};
 
 		public double GetMaxReactorPlasmaPrice(int definition)
 		{
@@ -115,11 +115,11 @@ namespace Perpetuum.Services.MarketEngine
 				market.InsertVendorBuyOrder(reactorPlasmaDefinition, price);
 			}
 
-            market.AddDevItemsToMarket();
+			market.AddDevItemsToMarket();
 			market.AddOtherStuffToGammaMarket();
 		}
 
-        public void CreatePlasmaBuyOrdersOnExistingGammaBases()
+		public void CreatePlasmaBuyOrdersOnExistingGammaBases()
 		{
 			const string querySelect = "SELECT eid,(SELECT definition FROM dbo.entities WHERE eid=m.parent) FROM entities m WHERE definition=10";
 			const string queryDelete = "delete marketitems where isvendoritem=1 and marketEid=@marketEid and issell=0";
@@ -149,76 +149,76 @@ namespace Perpetuum.Services.MarketEngine
 				.ExecuteNonQuery();
 		}
 
-        public void RemoveItemsByCategoryFlags(CategoryFlags categoryFlag, bool withVendor = false)
-        {
-            var definitions = _entityServices.Defaults.GetAll().GetDefinitionsByCategoryFlag(categoryFlag);
+		public void RemoveItemsByCategoryFlags(CategoryFlags categoryFlag, bool withVendor = false)
+		{
+			var definitions = _entityServices.Defaults.GetAll().GetDefinitionsByCategoryFlag(categoryFlag);
 
-            var defArrayString = definitions.ArrayToString();
+			var defArrayString = definitions.ArrayToString();
 
-            var query = "SELECT marketitemid FROM dbo.marketitems WHERE itemdefinition IN (" + defArrayString + ") and isvendoritem=0";
+			var query = "SELECT marketitemid FROM dbo.marketitems WHERE itemdefinition IN (" + defArrayString + ") and isvendoritem=0";
 
-            var orders = Db.Query().CommandText(query)
-                .Execute()
-                .Select(r => _marketOrderRepository.Get(r.GetValue<int>("marketitemid")))
-                .Where(o => o != null)
-                .ToArray();
+			var orders = Db.Query().CommandText(query)
+				.Execute()
+				.Select(r => _marketOrderRepository.Get(r.GetValue<int>("marketitemid")))
+				.Where(o => o != null)
+				.ToArray();
 
-            var count = 0;
-            Logger.Info("cancelling " + orders.Length + " market items for cf:" + categoryFlag);
+			var count = 0;
+			Logger.Info("cancelling " + orders.Length + " market items for cf:" + categoryFlag);
 
-            foreach (var order in orders)
-            {
-                Logger.Info("cancelling " + order.EntityDefault.Name + " quantity:" + order.quantity);
-                order.Cancel(_marketOrderRepository);
-                count++;
-            }
+			foreach (var order in orders)
+			{
+				Logger.Info("cancelling " + order.EntityDefault.Name + " quantity:" + order.quantity);
+				order.Cancel(_marketOrderRepository);
+				count++;
+			}
 
-            Logger.Info("cancelled " + count + " market items for cf:" + categoryFlag);
+			Logger.Info("cancelled " + count + " market items for cf:" + categoryFlag);
 
-            if (!withVendor)
-                return;
-            Logger.Info("removing vendor market items for cf:" + categoryFlag);
+			if (!withVendor)
+				return;
+			Logger.Info("removing vendor market items for cf:" + categoryFlag);
 
-            query = "delete marketitems WHERE itemdefinition IN (" + defArrayString + ") and isvendoritem=1";
-            count = Db.Query().CommandText(query).ExecuteNonQuery();
+			query = "delete marketitems WHERE itemdefinition IN (" + defArrayString + ") and isvendoritem=1";
+			count = Db.Query().CommandText(query).ExecuteNonQuery();
 
-            Logger.Info("removed " + count + " vendor market items for cf:" + categoryFlag);
-        }
+			Logger.Info("removed " + count + " vendor market items for cf:" + categoryFlag);
+		}
 
-        public IDictionary<string,object> GetMarketOrdersInfo(Character character)
-        {
-            //ez van mashol is
-            var orders = _marketOrderRepository.GetByCharacter(character).OrderBy(o => o.isSell).ToDictionary("i",o => o.ToDictionary());
+		public IDictionary<string,object> GetMarketOrdersInfo(Character character)
+		{
+			//ez van mashol is
+			var orders = _marketOrderRepository.GetByCharacter(character).OrderBy(o => o.isSell).ToDictionary("i",o => o.ToDictionary());
 
-            return new Dictionary<string,object>
-            {
-                {k.items, orders},
-                {k.maxBuyOrderCount, Market.GetMaxBuyOrderCount(character)},
-                {k.maxSellOrderCount, Market.GetMaxSellOrderCount(character)},
-            };
-        }
+			return new Dictionary<string,object>
+			{
+				{k.items, orders},
+				{k.maxBuyOrderCount, Market.GetMaxBuyOrderCount(character)},
+				{k.maxSellOrderCount, Market.GetMaxSellOrderCount(character)},
+			};
+		}
 
-        public bool CheckSellOrderCounts(Character character)
-        {
-            var submittedItemsCount = GetMarketOrdersCount(character,true);
-            var maxSubmittedItems = Market.GetMaxSellOrderCount(character);
-            return submittedItemsCount < maxSubmittedItems;
-        }
+		public bool CheckSellOrderCounts(Character character)
+		{
+			var submittedItemsCount = GetMarketOrdersCount(character,true);
+			var maxSubmittedItems = Market.GetMaxSellOrderCount(character);
+			return submittedItemsCount < maxSubmittedItems;
+		}
 
-        public bool CheckBuyOrderCounts(Character character)
-        {
-            var submittedItemsCount = GetMarketOrdersCount(character,false);
-            var maxSubmittedItems = Market.GetMaxBuyOrderCount(character);
-            return submittedItemsCount < maxSubmittedItems;
-        }
+		public bool CheckBuyOrderCounts(Character character)
+		{
+			var submittedItemsCount = GetMarketOrdersCount(character,false);
+			var maxSubmittedItems = Market.GetMaxBuyOrderCount(character);
+			return submittedItemsCount < maxSubmittedItems;
+		}
 
-        private int GetMarketOrdersCount(Character character,bool isSell)
-        {
-            return _marketOrderRepository.GetByCharacter(character).Count(o => o.isSell == isSell && o.forMembersOf == null);
-        }
+		private int GetMarketOrdersCount(Character character,bool isSell)
+		{
+			return _marketOrderRepository.GetByCharacter(character).Count(o => o.isSell == isSell && o.forMembersOf == null);
+		}
 
 
-    }
+	}
 }
 	
 

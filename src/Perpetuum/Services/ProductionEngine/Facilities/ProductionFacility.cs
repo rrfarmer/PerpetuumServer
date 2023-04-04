@@ -159,7 +159,10 @@ namespace Perpetuum.Services.ProductionEngine.Facilities
                     productionTime = 3600;
                 }
 
-                _productionTimeSeconds = productionTime;
+                //_productionTimeSeconds = productionTime;
+
+                // Test changing this to always be 1, so let's have some fast production times!!!
+                _productionTimeSeconds = 1;
             }
 
             return _productionTimeSeconds;
